@@ -43,6 +43,7 @@
 │   │   ├── index.ts       — точка входа
 │   │   ├── routes/        — роуты (health)
 │   │   ├── data/          — schedule-seed.json (сид для пустой БД), route-112s.json (линия маршрута)
+│   │   │   └── schedule-2026-12.json — таблицы перевозчика с 8 декабря 2026 года
 │   │   └── services/      — сервисы (db, live/ — трекер и направление live-автобусов)
 │   ├── package.json
 │   ├── tsconfig.json
@@ -54,6 +55,7 @@
 │   ├── deploy.sh          — ручной деплой
 │   └── push-schedule.sh   — заливка расписания JSON'ом в прод
 ├── specs/                 ← спецификации фич + JSON расписания
+│   └── 19-december-schedule.md — обновление расписания и закрытие остановки
 ├── .github/workflows/
 │   ├── ci.yml             — lint + build на PR
 │   └── deploy.yml         — деплой на push в main
@@ -116,14 +118,17 @@ src/
 ### Данные расписания
 
 Расписание больше **не** захардкожено на фронте (константу `SCHEDULE` убрали в `93cc8ac`).
-Оно лежит в SQLite на VDS, отдаётся из `GET /api/schedule` и подтягивается лениво через
-RTK Query (`src/shared/api/scheduleApi.ts`) с кешем в localStorage на 24 часа.
+`GET /api/schedule` отдает сентябрьские данные из SQLite и таблицы перевозчика
+`schedule.circuits` с 8 декабря и `schedule.previousCircuits` с 7 ноября. Фронтенд
+выбирает таблицы по дате рейса и подтягивает их через RTK Query
+(`src/shared/api/scheduleApi.ts`) с кешем в localStorage на семь дней для офлайна.
 `backend/src/data/schedule-seed.json` — сид только для **пустой** БД; правка сида живой сайт
 не меняет, для этого есть `POST /api/schedule/refresh-json` (`scripts/push-schedule.sh`).
 
-Первоисточник — фотографии расписания от перевозчика: лежат в `frontend/public/schedule/`,
-ссылки на них выведены в футере сайта. Процедура расшифровки, соответствие названий остановок
-и список аномалий перевозчика — в `specs/13-schedule-from-images.md`.
+Первоисточник декабрьского расписания — [таблицы перевозчика](https://xn--80aasi5akda.online/112s-new).
+Детали переноса и предупреждения об остановке «Анны Ахматовой» — в `specs/19-december-schedule.md`.
+Сентябрьские фотографии лежат в `frontend/public/schedule/`, процедура расшифровки
+описана в `specs/13-schedule-from-images.md`.
 
 Время есть только у тех остановок, которые печатает перевозчик. Промежуточные остановки
 считаются приблизительно в `shared/lib/time/interpolateStopTimes.ts` — рейсы там

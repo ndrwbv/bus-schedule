@@ -5,7 +5,7 @@ import type { TripStop } from '../busStop/const/stops'
 import { STOPS_IN_LB } from '../busStop/const/stopsInLbOptions'
 import { STOPS_OUT } from '../busStop/const/stopsOutOptions'
 import { DirectionsNew, StopKeys, TaggedTime, UserDirection } from '../busStop/Stops'
-import { CircuitTable, ISchedule } from './ISchedule'
+import { CircuitSchedule, CircuitTable, ISchedule } from './ISchedule'
 import { tomskDate } from './serviceDate'
 
 const CATALOG = [...STOPS_IN_LB, ...STOPS_OUT, ...NOVEMBER_STOPS]
@@ -22,8 +22,22 @@ const ALIASES: Record<string, StopKeys> = {
 	Поликлиника: `Поликлиника (Алые Паруса)`,
 }
 
+export const getCircuitsForDate = (
+	schedule: ISchedule | null | undefined,
+	date = tomskDate(),
+): CircuitSchedule | undefined => {
+	if (schedule?.circuits && date >= schedule.circuits.effectiveFrom) return schedule.circuits
+	if (schedule?.previousCircuits && date >= schedule.previousCircuits.effectiveFrom) return schedule.previousCircuits
+
+	return undefined
+}
+
 export const usesCircuits = (schedule: ISchedule | null | undefined, date = tomskDate()): boolean =>
-	!!schedule?.circuits && date >= schedule.circuits.effectiveFrom
+	!!getCircuitsForDate(schedule, date)
+
+const findTable = (schedule: ISchedule, id: string): CircuitTable | undefined =>
+	schedule.circuits?.tables.find(table => table.id === id) ??
+	schedule.previousCircuits?.tables.find(table => table.id === id)
 
 const inboundDirection = (table: CircuitTable): DirectionsNew =>
 	table.via === `park` ? DirectionsNew.inSP : DirectionsNew.inLB
@@ -65,7 +79,7 @@ const addCityStops = (printed: TripStop[], direction: DirectionsNew): TripStop[]
 
 export const getCircuitTrip = (schedule: ISchedule, tripId: string, direction: DirectionsNew): TripStop[] => {
 	const [tableId, column] = tripId.split(`:`)
-	const table = schedule.circuits?.tables.find(t => t.id === tableId)
+	const table = findTable(schedule, tableId)
 	const tripIndex = Number(column)
 	if (!table || !Number.isInteger(tripIndex) || tripIndex < 0) return []
 	if (direction !== DirectionsNew.out && direction !== inboundDirection(table)) return []
@@ -74,10 +88,11 @@ export const getCircuitTrip = (schedule: ISchedule, tripId: string, direction: D
 		direction === DirectionsNew.out
 			? [...inbound.slice(-1), ...table.rows.filter(row => row.direction === `toCity`)]
 			: inbound
+	const combinedClinic = direction === DirectionsNew.out ? `Поликлиника (Алые Паруса)` : `Поликлиника`
 	const printed = rows.flatMap(row => {
 		const time = row.times[tripIndex]
 		if (!time) return []
-		const label = ALIASES[row.stop] ?? row.stop
+		const label = row.stop === `Почта/Поликлиника` ? combinedClinic : ALIASES[row.stop] ?? row.stop
 		const stop = CATALOG.find(
 			s =>
 				s.label === label &&
@@ -100,8 +115,8 @@ export const getCircuitTimes = (
 	label: string,
 	serviceDate = tomskDate(),
 ): TaggedTime[] => {
-	const tables =
-		schedule.circuits?.tables.filter(t => t.day === (dayKey === 0 || dayKey === 6 ? `weekends` : `weekdays`)) ?? []
+	const day = dayKey === 0 || dayKey === 6 ? `weekends` : `weekdays`
+	const tables = getCircuitsForDate(schedule, serviceDate)?.tables.filter(table => table.day === day) ?? []
 
 	return tables
 		.flatMap(table => {
@@ -142,7 +157,7 @@ export const linkedCircuitLeg = (
 	tripId: string,
 	direction: DirectionsNew,
 ): DirectionsNew | null => {
-	const table = schedule.circuits?.tables.find(t => t.id === tripId.split(`:`)[0])
+	const table = findTable(schedule, tripId.split(`:`)[0])
 	if (!table) return null
 	const other = direction === DirectionsNew.out ? inboundDirection(table) : DirectionsNew.out
 	// A trip starting at the turnaround has no preceding leg to show.

@@ -1,6 +1,7 @@
 import { useSelector } from 'react-redux'
 import { COPYRIGHT } from 'shared/common'
 import { AndrewLytics } from 'shared/lib'
+import { getCircuitsForDate } from 'shared/store/schedule/circuitTrips'
 import { scheduleSelector, serviceDateSelector } from 'shared/store/schedule/scheduleSlice'
 
 import { ContainerStyled, GrayTextStyled } from '../common'
@@ -10,21 +11,25 @@ import { FooterStyled, SourceLinksStyled, SourceLinkStyled } from './styled'
 export const Footer: React.FC = () => {
 	const schedule = useSelector(scheduleSelector)
 	const date = useSelector(serviceDateSelector)
-	const { circuits } = schedule
-	const isNew = !!circuits && date >= circuits.effectiveFrom
+	const circuits = getCircuitsForDate(schedule, date)
+	const effectiveDate =
+		circuits &&
+		new Intl.DateTimeFormat(`ru-RU`, { day: `numeric`, month: `long`, year: `numeric`, timeZone: `UTC` }).format(
+			new Date(circuits.effectiveFrom),
+		)
 
 	return (
 		<FooterStyled>
 			<ContainerStyled>
 				<div>
 					<GrayTextStyled>
-						{isNew
-							? `Расписание с 7 ноября 2026 года. Первоисточник:`
+						{effectiveDate
+							? `Расписание с ${effectiveDate}`
 							: `Расписание от перевозчика (${SCHEDULE_SOURCE_DATE}). Первоисточник:`}
 					</GrayTextStyled>
 
 					<SourceLinksStyled>
-						{!isNew &&
+						{!circuits &&
 							SCHEDULE_SOURCE_IMAGES.map(image => (
 								<SourceLinkStyled
 									key={image.url}
@@ -37,8 +42,13 @@ export const Footer: React.FC = () => {
 								</SourceLinkStyled>
 							))}
 						{circuits && (
-							<SourceLinkStyled href={circuits.source} target="_blank" rel="noreferrer">
-								С 7 ноября: два пути движения
+							<SourceLinkStyled
+								href={circuits.source}
+								target="_blank"
+								rel="noreferrer"
+								onClick={() => AndrewLytics(`source:carrier`)}
+							>
+								Таблицы перевозчика
 							</SourceLinkStyled>
 						)}
 					</SourceLinksStyled>

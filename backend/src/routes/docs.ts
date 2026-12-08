@@ -94,6 +94,7 @@ const spec = {
         type: 'object',
         properties: {
           liveTracking: { type: 'boolean', default: true, description: 'Показывать live-позицию автобуса на карте' },
+          scheduleNotice: { type: 'boolean', default: true, description: 'Показывать предупреждение активного расписания' },
           liveDirection: {
             type: 'boolean',
             default: false,
@@ -143,7 +144,7 @@ const spec = {
       get: {
         tags: ['Schedule'],
         summary: 'Получить активное расписание',
-        description: 'Поддерживает условные запросы через `If-None-Match` (ETag = file_hash). Кэш 1 час.',
+        description: 'Возвращает таблицы перевозчика в `schedule.circuits` и `schedule.previousCircuits`. Поддерживает условные запросы через `If-None-Match` с ETag из `meta.fileHash`.',
         parameters: [
           {
             in: 'header',

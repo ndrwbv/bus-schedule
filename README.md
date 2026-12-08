@@ -26,6 +26,7 @@
 │   │   ├── index.ts       — точка входа
 │   │   ├── routes/        — роуты (health)
 │   │   ├── data/          — schedule-seed.json (сид для пустой БД), route-112s.json (линия маршрута)
+│   │   │   └── schedule-2026-12.json — таблицы перевозчика с 8 декабря 2026 года
 │   │   └── services/      — сервисы (db, live/ — трекер и направление live-автобусов)
 │   ├── package.json
 │   ├── tsconfig.json
@@ -37,7 +38,8 @@
 │   ├── deploy.sh          — ручной деплой
 │   └── push-schedule.sh   — заливка расписания JSON'ом в прод
 ├── specs/                 ← спецификации фич + JSON расписания
-│   └── 18-schedule-ui-cleanup.md — критерии для выбора направления и карточки рейса
+│   ├── 18-schedule-ui-cleanup.md — критерии для выбора направления и карточки рейса
+│   └── 19-december-schedule.md — обновление расписания и закрытие остановки
 ├── .github/workflows/     ← CI/CD
 │   ├── ci.yml             — lint + build на PR
 │   └── deploy.yml         — деплой на push в main

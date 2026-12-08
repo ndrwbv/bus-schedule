@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { RootState } from 'shared/store/app/configureStore'
 
+import { getCircuitsForDate } from './circuitTrips'
 import { getNextDay } from './getNextDay'
 import { ISchedule } from './ISchedule'
 import { dayOfWeek, tomskDate } from './serviceDate'
@@ -77,3 +78,8 @@ export const lastCheckedAtSelector = (state: RootState): string | null => state.
 export default busStopInfoSlice.reducer
 
 export const serviceDateSelector = (state: RootState): string => state.scheduleSlice.serviceDate
+
+const NO_CLOSED_STOPS: readonly string[] = []
+
+export const closedStopsSelector = (state: RootState): readonly string[] =>
+	getCircuitsForDate(scheduleSelector(state), serviceDateSelector(state))?.closedStops ?? NO_CLOSED_STOPS

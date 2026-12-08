@@ -13,7 +13,7 @@ import { busStopNewSelector, setBusStopNew } from 'shared/store/busStop/busStopI
 import { getActiveStops, STOPS } from 'shared/store/busStop/const/stops'
 import { DirectionsNew, IStops } from 'shared/store/busStop/Stops'
 import { ISchedule } from 'shared/store/schedule/ISchedule'
-import { currentDaySelector, scheduleSelector } from 'shared/store/schedule/scheduleSlice'
+import { closedStopsSelector, currentDaySelector, scheduleSelector } from 'shared/store/schedule/scheduleSlice'
 import { leftSelector } from 'shared/store/timeLeft/timeLeftSlice'
 import { MAIN_BLUE } from 'shared/theme'
 
@@ -62,7 +62,9 @@ interface PinEntry {
 
 export const MapContent: React.FC<{ map: TMap; mapLoaded: boolean }> = ({ map, mapLoaded }) => {
 	const dispatch = useDispatch()
-	const busStop = useSelector(busStopNewSelector)
+	const selectedStop = useSelector(busStopNewSelector)
+	const closedStops = useSelector(closedStopsSelector)
+	const busStop = selectedStop && !closedStops.includes(selectedStop.label) ? selectedStop : null
 	const userLocation = useSelector(userLocationSelector)
 	const currentDayKey = useSelector(currentDaySelector)
 	const schedule = useSelector(scheduleSelector)

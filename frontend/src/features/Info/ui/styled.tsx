@@ -15,6 +15,7 @@ export const InfoLinkStyled: React.FC<React.AnchorHTMLAttributes<HTMLAnchorEleme
 	<a className={[styles.infoLink, className].filter(Boolean).join(` `)} {...props} />
 )
 
-export const InfoCloseButtonStyled: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className, ...props }) => (
-	<div className={[styles.infoCloseButton, className].filter(Boolean).join(` `)} {...props} />
-)
+export const InfoCloseButtonStyled: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> = ({
+	className,
+	...props
+}) => <button className={[styles.infoCloseButton, className].filter(Boolean).join(` `)} {...props} type="button" />

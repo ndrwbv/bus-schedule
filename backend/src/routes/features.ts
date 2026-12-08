@@ -8,6 +8,7 @@ const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 /** All known feature flags with defaults */
 const FEATURE_DEFAULTS: Record<string, boolean> = {
   liveTracking: true,
+  scheduleNotice: true,
   // Фоновый опрос перевозчика для направления live-автобуса (specs/14-live-bus-direction.md).
   // Без него направление копится, только пока кто-то смотрит карту. Показ — тоглом в настройках.
   liveDirection: false,

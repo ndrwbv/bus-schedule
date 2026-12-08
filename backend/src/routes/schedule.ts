@@ -1,7 +1,8 @@
 import crypto from 'crypto'
 import { Router, Request, Response } from 'express'
 import multer from 'multer'
-import circuits from '../data/schedule-2026-11.json'
+import previousCircuits from '../data/schedule-2026-11.json'
+import circuits from '../data/schedule-2026-12.json'
 import { getDb } from '../services/db'
 import {
   buildDiff,
@@ -16,6 +17,7 @@ import { validateSchedule } from '../services/schedule/validator'
 
 export const scheduleRouter = Router()
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } })
+const circuitSchedules = { circuits, previousCircuits }
 
 // ─── GET /api/schedule ────────────────────────────────────────────────────────
 
@@ -40,7 +42,7 @@ scheduleRouter.get('/schedule', (_req: Request, res: Response) => {
       )
       .get() as { created_at: string } | undefined
 
-    const fileHash = crypto.createHash('sha256').update(row.file_hash).update(JSON.stringify(circuits)).digest('hex')
+    const fileHash = crypto.createHash('sha256').update(row.file_hash).update(JSON.stringify(circuitSchedules)).digest('hex')
     const etag = `"${fileHash}"`
 
     // no-cache — это не «не кешируй», а «кешируй, но каждый раз перепроверяй».
@@ -65,7 +67,7 @@ scheduleRouter.get('/schedule', (_req: Request, res: Response) => {
     }
 
     res.json({
-      schedule: { ...JSON.parse(row.data), circuits },
+      schedule: { ...JSON.parse(row.data), ...circuitSchedules },
       meta: {
         updatedAt: row.updated_at,
         lastCheckedAt: lastRun?.created_at ?? row.updated_at,
